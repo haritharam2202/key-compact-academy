@@ -383,6 +383,11 @@ textarea{min-height:90px;resize:vertical}
 
 footer{background:var(--footer-bg);color:var(--footer-ink);padding:30px 0;font-size:12px;transition:background-color .25s ease}
 .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.social-link{display:inline-flex;align-items:center;gap:8px;color:inherit;transition:color .2s ease,border-color .2s ease,transform .2s ease}
+.social-link:hover{color:var(--accent)}
+.footer-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.footer-social{padding:7px 12px;border:1px solid rgba(255,255,255,.2);border-radius:999px;font-weight:700}
+.footer-social:hover{border-color:var(--accent);transform:translateY(-1px)}
 
 @media(max-width:850px){
   .links{display:none}
