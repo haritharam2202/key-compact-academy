@@ -288,15 +288,17 @@
                         <div class="contact-line">🕒 Tuition: 6 PM – 9 PM</div>
                         <div class="contact-line">📚 Study Hall: 6 AM – 9 PM</div>
                         <div class="contact-line">📞 Phone / WhatsApp: <b>+91 9000818469 , 7995626812</b></div>
+                        <div class="contact-line">✉️ Email: <a class="social-link" href="mailto:keycompactacademy@gmail.com"><b>keycompactacademy@gmail.com</b></a></div>
                         <div class="contact-line"><a class="social-link" href="https://www.instagram.com/key_compact_academy?evlk=MXFkdXlxNmUxNW9tcA==" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg><span>Instagram: <b>@key_compact_academy</b></span></a></div>
                     </div>
-                    <form class="form" id="enquiry">
+                    <form class="form" id="enquiry" action="https://formsubmit.co/keycompactacademy@gmail.com" method="POST">
                         <h3>Send an enquiry</h3>
-                        <label for="name">Student / Parent name</label><input id="name" required
+                        <input type="text" name="_honey" id="honey" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+                        <label for="name">Student / Parent name</label><input id="name" name="name" required
                             placeholder="Enter your name">
-                        <label for="phone">Mobile number</label><input id="phone" required inputmode="tel"
+                        <label for="phone">Mobile number</label><input id="phone" name="phone" required inputmode="tel"
                             pattern="[0-9 +()-]{10,15}" placeholder="Enter mobile number">
-                        <label for="course">Interested program</label><select id="course">
+                        <label for="course">Interested program</label><select id="course" name="course">
                             <option>Classes 6th–10th</option>
                             <option>Intermediate</option>
                             <option>IIT-JEE</option>
@@ -305,10 +307,13 @@
                             <option>Study Hall</option>
                             <option>Stock Market Education</option>
                         </select>
-                        <label for="message">Message (optional)</label><textarea id="message"
+                        <label for="message">Message (optional)</label><textarea id="message" name="message"
                             placeholder="Tell us what information you need"></textarea>
-                        <button class="btn dark" type="submit" style="width:100%;margin-top:16px">Prepare
-                            Enquiry</button><small id="formnote"></small>
+                        <div class="form-actions">
+                            <button class="btn dark" id="submit-enquiry" type="submit">Prepare Enquiry</button>
+                            <button class="btn secondary-action" id="whatsapp-enquiry" type="button">Send via WhatsApp</button>
+                        </div>
+                        <small id="formnote" class="form-note" role="status" aria-live="polite"></small>
                     </form>
                 </div>
             </div>

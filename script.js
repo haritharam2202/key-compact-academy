@@ -71,11 +71,86 @@ document.getElementById('year').textContent=new Date().getFullYear();
  targets.forEach(el=>observer.observe(el));
 })();
 
-document.getElementById('enquiry').addEventListener('submit',function(e){
- e.preventDefault();
- const n=document.getElementById('name').value.trim(),p=document.getElementById('phone').value.trim(),c=document.getElementById('course').value,m=document.getElementById('message').value.trim();
+(function(){
+ const form=document.getElementById('enquiry');
+ const submitBtn=document.getElementById('submit-enquiry');
+ const whatsappBtn=document.getElementById('whatsapp-enquiry');
+ const note=document.getElementById('formnote');
+ const academyEmail='keycompactacademy@gmail.com';
  const academyNumber='919000818469';
- 
- const msg=`Hello Key Compact Academy. My name is ${n}. Mobile: ${p}. Interested in: ${c}. Message: ${m}`;
- window.open('https://wa.me/'+academyNumber+'?text='+encodeURIComponent(msg),'_blank');
-});
+ if(!form)return;
+
+ function getFields(){
+  return {
+   name:document.getElementById('name').value.trim(),
+   phone:document.getElementById('phone').value.trim(),
+   course:document.getElementById('course').value,
+   message:document.getElementById('message').value.trim(),
+   honey:(document.getElementById('honey')&&document.getElementById('honey').value)||''
+  };
+ }
+
+ function setNote(text,state){
+  if(!note)return;
+  note.textContent=text;
+  note.classList.remove('is-success','is-error');
+  if(state==='success')note.classList.add('is-success');
+  if(state==='error')note.classList.add('is-error');
+ }
+
+ form.addEventListener('submit',async function(e){
+  e.preventDefault();
+  const data=getFields();
+  if(data.honey)return;
+
+  if(submitBtn){
+   submitBtn.disabled=true;
+   submitBtn.textContent='Sending Enquiry...';
+  }
+  setNote('Sending your enquiry to '+academyEmail+'...','');
+
+  try{
+   const res=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(academyEmail),{
+    method:'POST',
+    headers:{
+     'Content-Type':'application/json',
+     'Accept':'application/json'
+    },
+    body:JSON.stringify({
+     'Student / Parent Name':data.name,
+     'Mobile Number':data.phone,
+     'Interested Program':data.course,
+     'Message':data.message||'No additional message',
+     _subject:`New Admission Enquiry: ${data.course} (${data.name})`,
+     _template:'table',
+     _captcha:'false',
+     _honey:''
+    })
+   });
+   const result=await res.json().catch(()=>({}));
+   if(res.ok&&(result.success==='true'||result.success===true)){
+    setNote('Enquiry sent successfully! Our team will contact you soon.','success');
+    form.reset();
+   }else{
+    const errMsg=result.message||'Unable to send enquiry automatically.';
+    setNote(errMsg+' You can also click "Send via WhatsApp" or email '+academyEmail+'.','error');
+   }
+  }catch(err){
+   setNote('Network issue sending email. Please use "Send via WhatsApp" or email '+academyEmail+'.','error');
+  }finally{
+   if(submitBtn){
+    submitBtn.disabled=false;
+    submitBtn.textContent='Prepare Enquiry';
+   }
+  }
+ });
+
+ if(whatsappBtn){
+  whatsappBtn.addEventListener('click',function(){
+   if(!form.reportValidity())return;
+   const data=getFields();
+   const msg=`Hello Key Compact Academy. My name is ${data.name}. Mobile: ${data.phone}. Interested in: ${data.course}. Message: ${data.message}`;
+   window.open('https://wa.me/'+academyNumber+'?text='+encodeURIComponent(msg),'_blank','noopener');
+  });
+ }
+})();
