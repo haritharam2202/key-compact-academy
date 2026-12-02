@@ -74,7 +74,6 @@ document.getElementById('year').textContent = new Date().getFullYear();
 (function () {
   const form = document.getElementById('enquiry');
   const submitBtn = document.getElementById('submit-enquiry');
-  const whatsappBtn = document.getElementById('whatsapp-enquiry');
   const note = document.getElementById('formnote');
   const academyEmail = 'keycompactacademy@gmail.com';
   const web3FormsKey = '9162940b-381b-4284-94da-067490bca2be';
@@ -92,17 +91,19 @@ document.getElementById('year').textContent = new Date().getFullYear();
     };
   }
 
-  function setNote(text, state, mailtoHref) {
+  function setNote(text, state, linkHref, linkLabel) {
     if (!note) return;
     note.textContent = text;
     note.classList.remove('is-success', 'is-error');
     if (state === 'success') note.classList.add('is-success');
     if (state === 'error') note.classList.add('is-error');
-    if (mailtoHref) {
+    if (linkHref) {
       note.appendChild(document.createTextNode(' '));
       const a = document.createElement('a');
-      a.href = mailtoHref;
-      a.textContent = 'Open Email App';
+      a.href = linkHref;
+      a.textContent = linkLabel || 'Open Email App';
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
       a.style.textDecoration = 'underline';
       a.style.fontWeight = '700';
       note.appendChild(a);
@@ -120,14 +121,24 @@ document.getElementById('year').textContent = new Date().getFullYear();
     return `mailto:${academyEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
+  function buildWhatsappUrl(data) {
+    const msg = `Hello Key Compact Academy. My name is ${data.name}. Mobile: ${data.phone}. Interested in: ${data.course}. Message: ${data.message || 'No additional message'}`;
+    return `https://wa.me/${academyNumber}?text=${encodeURIComponent(msg)}`;
+  }
+
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     const data = getFields();
     if (data.botcheck) return;
 
     const mailtoUrl = buildMailtoUrl(data);
+    const whatsappUrl = buildWhatsappUrl(data);
+
+    // Open WhatsApp synchronously within the submit gesture so popup blockers allow it.
+    const waWin = window.open(whatsappUrl, '_blank', 'noopener');
+
     if (window.location.protocol === 'file:') {
-      setNote('Opened your email app to send the enquiry to ' + academyEmail + '.', 'success', mailtoUrl);
+      setNote('Opened WhatsApp and your email app for ' + academyEmail + '.', 'success', mailtoUrl, 'Open Email App');
       window.location.href = mailtoUrl;
       return;
     }
@@ -136,11 +147,12 @@ document.getElementById('year').textContent = new Date().getFullYear();
       submitBtn.disabled = true;
       submitBtn.textContent = 'Sending Enquiry...';
     }
-    setNote('Sending your enquiry to ' + academyEmail + '...', '');
+    setNote('Sending enquiry to ' + academyEmail + ' and WhatsApp...', '');
 
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
+        keepalive: true,
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json'
@@ -158,14 +170,18 @@ document.getElementById('year').textContent = new Date().getFullYear();
       });
       const result = await res.json().catch(() => ({}));
       if (res.ok && result.success) {
-        setNote('Enquiry sent to ' + academyEmail + '! Our team will contact you soon.', 'success');
+        if (waWin) {
+          setNote('Enquiry sent to ' + academyEmail + ' and opened in WhatsApp!', 'success');
+        } else {
+          setNote('Enquiry sent to ' + academyEmail + '!', 'success', whatsappUrl, 'Open WhatsApp');
+        }
         form.reset();
       } else {
-        const errMsg = result.message || 'Unable to send enquiry automatically.';
-        setNote(errMsg, 'error', mailtoUrl);
+        const errMsg = result.message || 'Unable to send email automatically.';
+        setNote(errMsg, 'error', mailtoUrl, 'Open Email App');
       }
     } catch (err) {
-      setNote('Could not reach mail service. Please try again or use', 'error', mailtoUrl);
+      setNote('Could not reach mail service. Please try again or use', 'error', mailtoUrl, 'Open Email App');
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -173,13 +189,4 @@ document.getElementById('year').textContent = new Date().getFullYear();
       }
     }
   });
-
-  if (whatsappBtn) {
-    whatsappBtn.addEventListener('click', function () {
-      if (!form.reportValidity()) return;
-      const data = getFields();
-      const msg = `Hello Key Compact Academy. My name is ${data.name}. Mobile: ${data.phone}. Interested in: ${data.course}. Message: ${data.message}`;
-      window.open('https://wa.me/' + academyNumber + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-    });
-  }
 })();
